@@ -67,10 +67,16 @@ void Error_Handler(void);
 #define ROW_3_GPIO_Port GPIOC
 #define ROW_4_Pin GPIO_PIN_3
 #define ROW_4_GPIO_Port GPIOC
+#define ADC_CHANNEL_0_Pin GPIO_PIN_0
+#define ADC_CHANNEL_0_GPIO_Port GPIOA
+#define ADC_CHANNEL_1_Pin GPIO_PIN_1
+#define ADC_CHANNEL_1_GPIO_Port GPIOA
 #define USART_TX_Pin GPIO_PIN_2
 #define USART_TX_GPIO_Port GPIOA
 #define USART_RX_Pin GPIO_PIN_3
 #define USART_RX_GPIO_Port GPIOA
+#define JOY_SW_Pin GPIO_PIN_4
+#define JOY_SW_GPIO_Port GPIOA
 #define COL_1_Pin GPIO_PIN_4
 #define COL_1_GPIO_Port GPIOC
 #define COL_2_Pin GPIO_PIN_5

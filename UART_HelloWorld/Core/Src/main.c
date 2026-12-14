@@ -22,7 +22,9 @@
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
 #include <string.h>
+#include <stdio.h>
 #include "keypad.h"
+#include "joystick.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -73,7 +75,8 @@ int main(void)
 {
 
   /* USER CODE BEGIN 1 */
-
+	Joystick_Data_t joystick_data;
+	char joystick_output_buf[64];
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
@@ -98,6 +101,12 @@ int main(void)
   MX_ADC1_Init();
   /* USER CODE BEGIN 2 */
   Keypad_Init();
+  if (Joystick_Init(&hadc1) != HAL_OK)
+  {
+	  const char error_msg[] = "Error Initializing Joystick!";
+	  HAL_UART_Transmit(&huart2, (uint8_t*)&error_msg, sizeof(error_msg), HAL_MAX_DELAY);
+	  Error_Handler();
+  }
   /* USER CODE END 2 */
 
   /* Initialize leds */
@@ -110,13 +119,19 @@ int main(void)
   /* USER CODE BEGIN WHILE */
   while (1)
   {
-
 	  char input_char = Keypad_Scan();
 	  if (input_char != '\0')
 	  {
 		  HAL_UART_Transmit(&huart2, (uint8_t*)&input_char, 1, HAL_MAX_DELAY);
 	  }
-	  HAL_Delay(5);
+
+	  if (Joystick_Read(&joystick_data) == HAL_OK)
+	  {
+		  snprintf(joystick_output_buf, sizeof(joystick_output_buf), "X: %d\t\tY: %d\t\tPressed: %s\r\n", joystick_data.x, joystick_data.y, joystick_data.pressed ? "True" : "False");
+		  HAL_UART_Transmit(&huart2, (uint8_t*)&joystick_output_buf, strlen(joystick_output_buf), HAL_MAX_DELAY);
+	  }
+
+	  HAL_Delay(200);
     /* USER CODE END WHILE */
 
     /* USER CODE BEGIN 3 */
@@ -220,6 +235,7 @@ static void MX_ADC1_Init(void)
 
   /** Configure for the selected ADC regular channel its corresponding rank in the sequencer and its sample time.
   */
+  sConfig.Channel = ADC_CHANNEL_1;
   sConfig.Rank = 2;
   if (HAL_ADC_ConfigChannel(&hadc1, &sConfig) != HAL_OK)
   {

@@ -26,6 +26,7 @@
 #include <stdio.h>
 #include "keypad.h"
 #include "joystick.h"
+#include "hid_mapper.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -77,7 +78,8 @@ int main(void)
 
   /* USER CODE BEGIN 1 */
 	Joystick_Data_t joystick_data;
-	char joystick_output_buf[64];
+	Mouse_Report_t mouse_report;
+	char report_output_buf[64];
   /* USER CODE END 1 */
 
   /* MCU Configuration--------------------------------------------------------*/
@@ -129,8 +131,12 @@ int main(void)
 
 	  if (Joystick_Read(&joystick_data) == HAL_OK)
 	  {
-		  snprintf(joystick_output_buf, sizeof(joystick_output_buf), "X: %d\t\tY: %d\t\tPressed: %s\r\n", joystick_data.x, joystick_data.y, joystick_data.pressed ? "True" : "False");
-		  HAL_UART_Transmit(&huart2, (uint8_t*)&joystick_output_buf, strlen(joystick_output_buf), HAL_MAX_DELAY);
+		  if (Make_Mouse_Report(&mouse_report, &joystick_data) == HAL_OK)
+		  {
+			  snprintf(report_output_buf, sizeof(report_output_buf), "X: %d\t\tY: %d\t\tPressed: %s\t\tWheel: %d\r\n", mouse_report.x, mouse_report.y, mouse_report.buttons == 0x01U? "True" : "False", mouse_report.wheel);
+			  HAL_UART_Transmit(&huart2, (uint8_t*)&report_output_buf, strlen(report_output_buf), HAL_MAX_DELAY);
+		  }
+
 	  }
 
 	  HAL_Delay(200);

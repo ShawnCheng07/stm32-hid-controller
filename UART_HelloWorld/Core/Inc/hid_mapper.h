@@ -8,7 +8,6 @@
 #ifndef INC_HID_MAPPER_H_
 #define INC_HID_MAPPER_H_
 
-#include <stddef.h>
 #include <stdint.h>
 #include "joystick.h"
 

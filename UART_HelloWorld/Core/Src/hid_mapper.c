@@ -4,6 +4,7 @@
  *  Created on: Dec 15, 2026
  *      Author: shawn
  */
+#include <stddef.h>
 #include <stdint.h>
 #include "hid_mapper.h"
 
@@ -47,5 +48,6 @@ HAL_StatusTypeDef Make_Mouse_Report(Mouse_Report_t* mouse_report, Joystick_Data_
 	{
 		mouse_report->y = 0;
 	}
+	mouse_report->wheel = 0;
 	return HAL_OK;
 }
